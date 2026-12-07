@@ -78,6 +78,15 @@ def base_image(args: str) -> str:
     return ""
 
 
+def stage_alias(args: str) -> str:
+    """The stage name after AS in a FROM instruction, or ''."""
+    tokens = args.split()
+    for i, token in enumerate(tokens):
+        if token.upper() == "AS" and i + 1 < len(tokens):
+            return tokens[i + 1]
+    return ""
+
+
 def image_is_pinned(image: str) -> bool:
     """True when the image has a tag other than :latest, or a digest."""
     if not image or image == "scratch":
@@ -104,9 +113,15 @@ def check_dockerfile(text: str, dockerfile_dir: pathlib.Path | None = None) -> l
                 "message": "No FROM instruction: every Dockerfile starts with a base image.",
             }
         )
+    seen_aliases: set[str] = set()
     for instruction in froms:
         image = base_image(instruction["args"])
-        if not image_is_pinned(image):
+        alias = stage_alias(instruction["args"])
+        # A FROM that builds on an earlier stage (FROM builder) is not an
+        # unpinned image: the stage was defined above. Aliases match
+        # case-insensitively, like Docker itself. The alias of this FROM
+        # is recorded after the check, so a FROM cannot reference itself.
+        if image and image.lower() not in seen_aliases and not image_is_pinned(image):
             findings.append(
                 {
                     "id": "DL002",
@@ -115,6 +130,8 @@ def check_dockerfile(text: str, dockerfile_dir: pathlib.Path | None = None) -> l
                     "message": f"Unpinned base image {image!r}: pin a tag other than :latest.",
                 }
             )
+        if alias:
+            seen_aliases.add(alias.lower())
 
     for instruction in instructions:
         if instruction["name"] != "RUN":

@@ -33,7 +33,7 @@ The linter checks seven rules:
 | Rule | What it catches | Severity |
 | --- | --- | --- |
 | DL001 | No FROM instruction | error |
-| DL002 | Base image with no tag, or `:latest` | warn |
+| DL002 | Base image with no tag, or `:latest` (stage aliases and `scratch` excluded) | warn |
 | DL003 | `apt-get update` without install in the same RUN, or install without `rm -rf /var/lib/apt/lists/*` cleanup in the same RUN | warn |
 | DL004 | ADD used for a local file instead of COPY | warn |
 | DL005 | No USER instruction — the image runs as root | warn |

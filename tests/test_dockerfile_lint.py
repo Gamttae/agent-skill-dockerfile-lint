@@ -60,6 +60,28 @@ def test_scratch_is_clean():
     assert "DL002" not in ids(findings)
 
 
+def test_multistage_alias_is_not_dl002():
+    findings = check_dockerfile(
+        "FROM python:3.12 AS b\n"
+        "FROM b\n"
+        "COPY --from=b /app /app\n"
+        "USER app\n"
+    )
+    assert "DL002" not in ids(findings)
+
+
+def test_multistage_alias_case_insensitive():
+    findings = check_dockerfile(
+        "FROM python:3.12 AS Builder\nFROM BUILDER\nUSER app\n"
+    )
+    assert "DL002" not in ids(findings)
+
+
+def test_undefined_stage_name_is_still_dl002():
+    findings = check_dockerfile("FROM builder\nUSER app\n")
+    assert "DL002" in ids(findings)
+
+
 def test_digest_is_clean():
     findings = check_dockerfile("FROM python@sha256:abc123\nUSER app\n")
     assert "DL002" not in ids(findings)

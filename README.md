@@ -59,8 +59,11 @@ DL005 [warn] line 1: No USER instruction: the image runs as root.
 
 ## Development
 
+Tests need pytest (`pip install pytest`); `python -m unittest` finds
+0 tests because the suite uses pytest fixtures.
+
 ```bash
-python -m pytest          # 25 tests
+python -m pytest          # 28 tests
 ```
 
 ## License
